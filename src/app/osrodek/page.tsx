@@ -16,12 +16,12 @@ export const metadata: Metadata = {
 };
 
 const KADRY = [
-  { src: '/wypoczynek1.webp', alt: 'Ośrodek wypoczynkowy nad zalewem Słok z lotu ptaka', podpis: 'Cztery domy nad samą wodą' },
-  { src: '/wypoczynek2.webp', alt: 'Widok z drona na ośrodek i zalew Słok', podpis: 'Widok na zalew' },
-  { src: '/wypoczynek4.webp', alt: 'Kampery na polanie między sosnami', podpis: 'Kamperowisko' },
-  { src: '/wypoczynek5.webp', alt: 'Kuchnia z jadalnią w domu ośrodka', podpis: 'Kuchnia z jadalnią' },
-  { src: '/wypoczynek3.webp', alt: 'Aneks kuchenny w domu ośrodka', podpis: 'Aneks kuchenny' },
-  { src: '/wypoczynek6.webp', alt: 'Pokój z łóżkiem i stołem w domu ośrodka', podpis: 'Pokój' },
+  { src: '/wypoczynek1.webp', alt: 'Ośrodek wypoczynkowy nad zalewem Słok z lotu ptaka' },
+  { src: '/wypoczynek2.webp', alt: 'Widok z drona na ośrodek i zalew Słok' },
+  { src: '/wypoczynek4.webp', alt: 'Kampery na polanie między sosnami' },
+  { src: '/wypoczynek5.webp', alt: 'Kuchnia z jadalnią w domu ośrodka' },
+  { src: '/wypoczynek3.webp', alt: 'Aneks kuchenny w domu ośrodka' },
+  { src: '/wypoczynek6.webp', alt: 'Pokój z łóżkiem i stołem w domu ośrodka' },
 ];
 
 export default function OsrodekPage() {
