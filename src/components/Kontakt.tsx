@@ -131,7 +131,7 @@ export default function Kontakt({ dzialka, zdjecie = true }: { dzialka?: Dzialka
 
   return (
     <section id={dzialka ? 'zapytaj' : 'kontakt'} className="relative bg-zmierzch text-white">
-      {/* Na podstronach zmierzch zaczyna się od zdjęcia; na głównej prowadzi do niego scena „Wieczorem". */}
+      {/* Na podstronach zmierzch zaczyna się od zdjęcia; na głównej jest bez zdjęcia. */}
       {zdjecie && (
         <div className="relative h-[42vw] max-h-[460px] min-h-[220px]">
           <Image src="/slok-zachod-slonca.webp" alt="Zachód słońca nad zalewem Słok" fill sizes="100vw" className="object-cover object-[50%_30%]" />

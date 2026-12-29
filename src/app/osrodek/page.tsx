@@ -15,10 +15,14 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', url: 'https://slok.com.pl/osrodek', title: TYTUL, description: OPIS, images: ['/wypoczynek4.webp'] },
 };
 
-const KADRY = [1, 2, 3, 4, 5, 6].map((n) => ({
-  src: `/wypoczynek${n}.webp`,
-  alt: `Ośrodek wypoczynkowy nad zalewem Słok koło Bełchatowa, zdjęcie ${n}`,
-}));
+const KADRY = [
+  { src: '/wypoczynek1.webp', alt: 'Ośrodek wypoczynkowy nad zalewem Słok z lotu ptaka', podpis: 'Cztery domy nad samą wodą' },
+  { src: '/wypoczynek2.webp', alt: 'Widok z drona na ośrodek i zalew Słok', podpis: 'Widok na zalew' },
+  { src: '/wypoczynek4.webp', alt: 'Kampery na polanie między sosnami', podpis: 'Kamperowisko' },
+  { src: '/wypoczynek5.webp', alt: 'Kuchnia z jadalnią w domu ośrodka', podpis: 'Kuchnia z jadalnią' },
+  { src: '/wypoczynek3.webp', alt: 'Aneks kuchenny w domu ośrodka', podpis: 'Aneks kuchenny' },
+  { src: '/wypoczynek6.webp', alt: 'Pokój z łóżkiem i stołem w domu ośrodka', podpis: 'Pokój' },
+];
 
 export default function OsrodekPage() {
   return (

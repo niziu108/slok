@@ -21,7 +21,7 @@ const KATEGORIE = [
   ['Z usługami', '/dzialki/uslugowe'],
 ] as const;
 
-function Karta({ p }: { p: Parcel }) {
+export function Karta({ p }: { p: Parcel }) {
   return (
     <li>
       <Link href={`/dzialki/${p.id}`} className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 border-t border-sosna/20 py-5 transition-colors hover:border-kora md:grid-cols-[1.3fr_2fr_auto_10rem]">
@@ -88,7 +88,7 @@ export default async function ListaDzialek({ h1, wstep, sciezka, okruszek, filtr
               {l}
             </Link>
           ))}
-          <Link href="/wyszukiwarka" className="link px-3 py-2 font-medium">Pokaż na mapie</Link>
+          <Link href="/wyszukiwarka" className="link px-3 py-2 font-medium">Zaznacz na mapie</Link>
         </div>
 
         <section className="mt-14">

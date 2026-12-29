@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Odleglosci from '@/components/Odleglosci';
 
 /** Mapa odległości w słojach drzewa (motyw pieńka ze starej strony).
  *  Miasta leżą w prawdziwych kierunkach od Osady, a promień rośnie z drogą
@@ -40,15 +40,6 @@ function sloj(u: Uklad, r: number, k: number) {
 }
 
 const SLOJE = [22, 46, 66, 92, 113, 142, 170, 192, 224, 250, 284, 309, 342, 372, 398, 432, 462, 497, 528, 562];
-
-const BLISKO = [
-  { dist: '25 m', label: 'Zalew Słok', img: '/slok-zalew-z-drona.webp', duze: true },
-  { dist: '50 m', label: 'Korty tenisowe', img: '/tenis.webp' },
-  { dist: '1 km', label: 'Ścieżki rowerowe', img: '/rowery1.webp' },
-  { dist: '11 km', label: 'Centrum Bełchatowa', img: '/belchatow1.webp' },
-  { dist: '12 km', label: 'Góra Kamieńsk, narty i rowery', img: '/kamiensk.webp' },
-  { dist: '18 km', label: 'Solpark Kleszczów', img: '/aquapark.webp' },
-];
 
 function Pieniek({ u, className }: { u: Uklad; className: string }) {
   const cx = u.w / 2;
@@ -115,19 +106,7 @@ export default function Lokalizacja() {
         <Pieniek u={TELEFON} className="w-full md:hidden" />
       </div>
 
-      <div className="kontener mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-16 md:grid-cols-4 md:gap-x-6">
-        {BLISKO.map((b) => (
-          <figure key={b.label} className={b.duze ? 'col-span-2 md:row-span-2 md:flex md:flex-col' : ''}>
-            <div className={`relative overflow-hidden rounded-2xl ${b.duze ? 'aspect-[16/10] md:aspect-auto md:flex-1' : 'aspect-[4/3]'}`}>
-              <Image src={b.img} alt={`${b.label}, ${b.dist} od działek w Słoku`} fill sizes={b.duze ? '(max-width: 768px) 100vw, 660px' : '(max-width: 768px) 50vw, 320px'} className="object-cover" />
-            </div>
-            <figcaption className="mt-3 leading-snug">
-              <span className="block text-2xl font-semibold tabular-nums tracking-tight">{b.dist}</span>
-              <span className="text-igla">{b.label}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      <Odleglosci />
     </section>
   );
 }

@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import GlobalMenu from '@/components/GlobalMenu';
 import Hero from '@/components/Hero';
-import Wstep from '@/components/Wstep';
+import Inwestycja from '@/components/Inwestycja';
 import MapaDzialek from '@/components/MapaDzialek';
-import Inwestor from '@/components/Inwestor';
+import DlaInwestora from '@/components/DlaInwestora';
+import OSloku from '@/components/OSloku';
 import Lokalizacja from '@/components/Lokalizacja';
 import Galeria from '@/components/Galeria';
 import Faq, { type Pytanie } from '@/components/Faq';
-import Dzien from '@/components/Dzien';
 import Kontakt from '@/components/Kontakt';
 import SeoSiteSchema from '@/components/SeoSiteSchema';
 import { getAllParcels, type Parcel } from '@/lib/parcels';
@@ -55,11 +55,9 @@ function pytania(parcels: Parcel[]): Pytanie[] {
 }
 
 const KADRY = [
-  { src: '/slok-brzeg-lotu-ptaka.webp', alt: 'Zalew Słok i las sosnowy z drona, w tle Góra Kamieńsk', podpis: 'Zalew i las' },
-  { src: '/galeria3.webp', alt: 'Wizualizacja Osady Słok z lotu ptaka: domy między lasem a wodą', podpis: 'Osada po zabudowie, wizualizacja' },
-  { src: '/slok-las-sosnowy.webp', alt: 'Las sosnowy w Słoku w popołudniowym słońcu', podpis: 'Las przy działkach' },
-  { src: '/galeria1.webp', alt: 'Wizualizacja promenady i przystani w Osadzie Słok', podpis: 'Promenada i przystań, wizualizacja' },
-  { src: '/galeria5.webp', alt: 'Wizualizacja układu dróg i działek w Osadzie Słok', podpis: 'Układ osady, wizualizacja' },
+  { src: '/galeria3.webp', alt: 'Wizualizacja Osady Słok z lotu ptaka: domy między lasem a zalewem', podpis: 'Osada nad zalewem' },
+  { src: '/galeria1.webp', alt: 'Wizualizacja promenady i przystani w Osadzie Słok', podpis: 'Promenada i przystań' },
+  { src: '/galeria5.webp', alt: 'Wizualizacja układu dróg i działek w Osadzie Słok', podpis: 'Drogi i działki' },
 ];
 
 export default async function Home() {
@@ -71,7 +69,7 @@ export default async function Home() {
       <SeoSiteSchema />
       <GlobalMenu naFilmie />
       <Hero />
-      <Wstep />
+      <Inwestycja />
 
       <section id="mapa" className="bg-swit py-20 md:py-28">
         <div className="kontener mb-10 grid items-end gap-6 md:mb-12 md:grid-cols-[3fr_2fr]">
@@ -82,15 +80,15 @@ export default async function Home() {
         </div>
         <MapaDzialek dzialki={dlaMapy(parcels)} />
         <p className="kontener mt-8">
-          <Link href="/dzialki" className="link font-medium">Wolisz listę? Zobacz wszystkie działki i ceny</Link>
+          <Link href="/wyszukiwarka#ceny" className="link font-medium">Wolisz listę? Zobacz działki i ceny</Link>
         </p>
       </section>
 
-      <Inwestor parcels={parcels} />
       <Lokalizacja />
-      <Galeria tytul="Jak tu jest i jak będzie" kadry={KADRY} />
+      <DlaInwestora />
+      <OSloku />
+      <Galeria tytul="Tak tu będzie" opis="Wizualizacje Osady Słok. Kliknij, żeby zobaczyć na pełnym ekranie." kadry={KADRY} />
       <Faq pytania={pytania(parcels)} />
-      <Dzien />
       <Kontakt zdjecie={false} />
     </main>
   );

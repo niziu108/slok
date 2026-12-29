@@ -170,7 +170,7 @@ export default async function DzialkaPage({ params }: { params: Promise<{ id: st
       <section className="py-16 md:py-24">
         <div className="kontener max-w-5xl">
           <h2 className="text-2xl font-semibold tracking-tight">Wymiary i orientacja</h2>
-          <div className="relative mt-6 aspect-video overflow-hidden rounded-3xl bg-[#131313]">
+          <div className="relative mt-6 aspect-video overflow-hidden rounded-3xl border border-sosna/15">
             <Image
               src={p.obraz}
               alt={`Rysunek działki ${nr}: ${p.przeznaczenie}, ${formatM2(p.powierzchnia)}, wymiary boków i strony świata`}

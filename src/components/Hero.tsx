@@ -174,7 +174,7 @@ export default function Hero() {
         onEnded={() => setPlaying(false)}
       />
 
-      <div className="kontener relative z-10 flex min-h-[100svh] flex-col justify-end pb-24 pt-28 md:pb-32">
+      <div className="kontener relative z-10 flex min-h-[100svh] flex-col justify-end pb-14 pt-28 md:pb-20">
         <h1 className="naglowek-xl" style={{ textShadow: '0 2px 34px rgba(10,28,24,.75), 0 1px 5px rgba(10,28,24,.4)' }}>
           Działki nad <br className="hidden sm:block" />
           zalewem Słok
@@ -229,19 +229,6 @@ export default function Hero() {
           </div>
         </div>
       </div>
-
-      {/* Fale z logo: film kończy się taflą wody, z której wychodzi strona. */}
-      <div className="absolute inset-x-0 -bottom-px h-14 overflow-hidden md:h-20" aria-hidden>
-        <svg viewBox="0 0 2400 80" preserveAspectRatio="none" className="fala fala-wolna absolute bottom-0 h-full w-[200%] max-w-none opacity-45">
-          <path d={FALA} fill="#edf2f0" transform="translate(0 -14)" />
-          <rect y="60" width="2400" height="20" fill="#edf2f0" />
-        </svg>
-        <svg viewBox="0 0 2400 80" preserveAspectRatio="none" className="fala absolute bottom-0 h-[78%] w-[200%] max-w-none">
-          <path d={FALA} fill="#edf2f0" />
-        </svg>
-      </div>
     </div>
   );
 }
-
-const FALA = `M0 40 ${Array.from({ length: 12 }, (_, i) => `Q${i * 200 + 50} 8 ${i * 200 + 100} 36 T${i * 200 + 200} 40`).join(' ')} V80H0Z`;

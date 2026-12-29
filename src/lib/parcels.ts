@@ -65,7 +65,7 @@ function build(d: RawDetail, pricing: Record<string, string>, sold: Set<string>,
     status: statusOf(d.id, sold, stage2),
     cena,
     zlM2: cena && d.powierzchnia ? Math.round(cena / d.powierzchnia) : null,
-    obraz: `/${d.id}.webp`,
+    obraz: `/karty/${d.id}.webp`,
   };
 }
 

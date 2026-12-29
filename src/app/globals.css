@@ -33,6 +33,8 @@
 
 @layer base {
   html {
+    overflow-x: clip;
+    overscroll-behavior-x: none;
     background: var(--color-mgla);
     color: var(--color-sosna);
     font-family: var(--font-sans);
@@ -40,7 +42,7 @@
     text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scroll-behavior: smooth;
-    scroll-padding-top: 72px;
+    scroll-padding-top: 67px;
   }
   body { min-height: 100dvh; font-size: 17px; line-height: 1.6; overflow-x: clip; }
   h1, h2, h3 { font-weight: 400; text-wrap: balance; }
@@ -89,10 +91,21 @@
 .bez-paska { scrollbar-width: none; }
 .bez-paska::-webkit-scrollbar { display: none; }
 
-/* Fala z logo na styku filmu i strony */
-@keyframes fala { to { transform: translateX(-50%); } }
-.fala { animation: fala 22s linear infinite; }
-.fala-wolna { animation-duration: 34s; animation-direction: reverse; }
+/* Blask zachodu na wodzie (mapa) */
+@keyframes smuga { 50% { transform: scaleX(.62); opacity: .35; } }
+.smuga { transform-box: fill-box; transform-origin: center; animation: smuga 4.5s ease-in-out infinite; }
+
+/* Okna: karta działki i zdjęcie na pełnym ekranie */
+html:has(dialog[open]) { overflow: hidden; }
+dialog::backdrop { background: rgba(10,28,24,.72); }
+@keyframes okno { from { transform: translateY(24px); opacity: 0; } }
+.karta-okno[open] { animation: okno .3s cubic-bezier(.2,.8,.3,1); }
+
+/* Nagłówki wjeżdżają od dołu, jak w pierwszej wersji strony */
+@supports (animation-timeline: view()) {
+  @keyframes wjazd { from { transform: translateY(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .wjazd { animation: wjazd linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+}
 
 /* Wbijany palik geodezyjny */
 @keyframes palik { 0% { transform: translateY(-16px); opacity: 0; } 60% { transform: translateY(1.2px); opacity: 1; } 80% { transform: translateY(-.6px); } 100% { transform: none; } }
@@ -110,5 +123,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fala, .palik, .sloje { animation: none; }
+  .smuga, .wjazd, .karta-okno[open], .palik, .sloje { animation: none; }
 }

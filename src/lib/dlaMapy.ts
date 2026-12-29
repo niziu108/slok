@@ -10,4 +10,5 @@ export const dlaMapy = (parcels: Parcel[]): DzialkaMapa[] =>
     cena: p.status === 'dostepna' ? p.cena : null,
     status: p.status,
     przeznaczenie: p.przeznaczenie,
+    las: p.powierzchniaLesna,
   }));

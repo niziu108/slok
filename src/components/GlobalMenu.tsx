@@ -6,12 +6,12 @@ import { track } from '@/components/Analytics';
 import Znak from '@/components/Znak';
 
 const LINKI = [
-  { label: 'Mapa działek', href: '/wyszukiwarka' },
-  { label: 'Lista i ceny', href: '/dzialki' },
-  { label: 'Dla inwestora', href: '/#dlainwestora' },
+  { label: 'O inwestycji', href: '/#inwestycja' },
   { label: 'Lokalizacja', href: '/#lokalizacja' },
+  { label: 'Dla inwestora', href: '/#dlainwestora' },
   { label: 'Galeria', href: '/#galeria' },
   { label: 'Kontakt', href: '/#kontakt' },
+  { label: 'Mapa działek i ceny', href: '/wyszukiwarka' },
 ];
 
 /** `naFilmie`: przezroczyste menu z białym tekstem, dopóki pod spodem jest hero. */

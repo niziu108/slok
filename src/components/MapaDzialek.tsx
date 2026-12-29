@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import KartaDzialki from '@/components/KartaDzialki';
 import KSZTALTY from '@/data/mapa-dzialek.json';
 import { track } from '@/components/Analytics';
 import { formatM2, formatPLN, type ParcelStatus } from '@/lib/parcelFormat';
@@ -15,6 +16,7 @@ export type DzialkaMapa = {
   cena: number | null;
   status: ParcelStatus;
   przeznaczenie: string;
+  las: number | null;
 };
 
 type Ksztalt = { id: string; p: string; c: number[] };
@@ -42,6 +44,44 @@ function Palik({ x, y }: { x: number; y: number }) {
   );
 }
 
+/** Błyski na wodzie: [x, y, połowa długości, krycie]. Im dalej od słońca, tym krótsze i rzadsze. */
+const BLYSKI: [number, number, number, number][] = [
+  [234, 281.5, 25, 0.95], [243, 279, 17, 0.8], [226, 276.6, 14, 0.75], [240, 274.4, 21, 0.8], [255, 272.6, 6, 0.5],
+  [229, 271.6, 11, 0.7], [241, 269, 13, 0.65], [220, 268, 5, 0.45], [233, 265.8, 9, 0.6], [246, 263.4, 7, 0.5],
+  [236, 260.6, 10, 0.5], [227, 258, 4.5, 0.4], [240, 255.4, 6, 0.42], [234, 251.6, 6.5, 0.36], [242, 248, 3.5, 0.3],
+  [235, 244, 4, 0.26], [238, 239.4, 2.6, 0.2],
+];
+
+/** Zachód na dole mapy (północ jest po lewej): słońce schodzi do wody i kładzie na niej blask. */
+function Zachod() {
+  return (
+    <g pointerEvents="none">
+      <defs>
+        <radialGradient id="luna">
+          <stop offset="0" stopColor="#ffd08a" stopOpacity=".95" />
+          <stop offset=".25" stopColor="#f7924a" stopOpacity=".62" />
+          <stop offset=".6" stopColor="#d9653f" stopOpacity=".24" />
+          <stop offset="1" stopColor="#d9653f" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="tarcza" cy=".35">
+          <stop offset="0" stopColor="#fffbe9" />
+          <stop offset="1" stopColor="#ffc268" />
+        </radialGradient>
+      </defs>
+      <ellipse cx="236" cy="288" rx="150" ry="58" fill="url(#luna)" />
+      <circle cx="236" cy="290" r="13" fill="url(#tarcza)" />
+      <g fill="#ffe9c2">
+        {BLYSKI.map(([x, y, r, o], i) => (
+          <g key={i} opacity={o}>
+            <ellipse cx={x} cy={y} rx={r} ry={0.35 + r * 0.02} className="smuga" style={{ animationDelay: `${-((i * 1.7) % 4.5)}s` }} />
+          </g>
+        ))}
+      </g>
+      <text x="268" y="281" fontSize="8.500" letterSpacing=".6" fill="#fff" fontFamily="var(--font-evalinor)">ZACHÓD SŁOŃCA</text>
+    </g>
+  );
+}
+
 export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
   const zaznaczone = useZaznaczone();
   const wybrane = useMemo(() => new Set(zaznaczone.map((z) => z.id)), [zaznaczone]);
@@ -57,6 +97,7 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
   const [typ, setTyp] = useState<Typ>('wszystkie');
   const [cenaDo, setCenaDo] = useState<number | null>(null);
   const [aktywna, setAktywna] = useState<string | null>(null);
+  const [karta, setKarta] = useState<string | null>(null);
   const [najazd, setNajazd] = useState<{ id: string; x: number; y: number } | null>(null);
   const [blisko, setBlisko] = useState(false);
 
@@ -159,13 +200,8 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
             <svg viewBox="0 0 508 285.75" className="absolute inset-0 h-full w-full" onMouseLeave={() => setNajazd(null)}>
               <g fill="#fff" fontFamily="var(--font-evalinor)" pointerEvents="none">
                 <text x="84" y="216" fontSize="19" letterSpacing="1.5">ZALEW SŁOK</text>
-                <text x="262" y="24" fontSize="11" letterSpacing="1" opacity=".85">LAS SOSNOWY</text>
               </g>
-              {/* Zachód jest na dole mapy (północ po lewej), nad wodą. */}
-              <g pointerEvents="none" transform="translate(62 250)">
-                <circle r="5" fill="#f6d9b4" />
-                <text x="10" y="2.500" fontSize="6.800" fill="#fff" fontFamily="var(--font-instrument)">Tu zachodzi słońce</text>
-              </g>
+              <Zachod />
               <g pointerEvents="none" transform="translate(20 24)" stroke="#fff" fill="#fff" strokeWidth="1">
                 <path d="M18 0H-6M-6 0l6-3.500M-6 0l6 3.500" fill="none" strokeLinecap="round" />
                 <text x="22" y="2.800" fontSize="7.500" stroke="none" fontFamily="var(--font-instrument)" fontWeight="600">N</text>
@@ -265,14 +301,24 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
                     {wybrane.has(d.id) ? 'Wyjmij palik' : 'Wbij palik i zaznacz'}
                   </button>
                 )}
-                <Link href={`/dzialki/${d.id}`} className="link mt-4 inline-block font-medium">
+                <button
+                  onClick={() => {
+                    setKarta(d.id);
+                    track('karta_dzialki', { dzialka: d.id });
+                  }}
+                  className="link mt-4 inline-block min-h-11 font-medium"
+                >
                   Wymiary i szczegóły działki
-                </Link>
+                </button>
               </>
             )}
           </div>
         )}
       </div>
+
+      {karta && poId.get(karta) && (
+        <KartaDzialki key={karta} d={poId.get(karta)!} zPalikiem={wybrane.has(karta)} onClose={() => setKarta(null)} />
+      )}
 
       {/* Dymek pod kursorem */}
       {dymek && najazd && (
