@@ -55,9 +55,9 @@ function pytania(parcels: Parcel[]): Pytanie[] {
 }
 
 const KADRY = [
-  { src: '/galeria3.webp', alt: 'Wizualizacja Osady Słok z lotu ptaka: domy między lasem a zalewem', podpis: 'Osada nad zalewem' },
-  { src: '/galeria1.webp', alt: 'Wizualizacja promenady i przystani w Osadzie Słok', podpis: 'Promenada i przystań' },
-  { src: '/galeria5.webp', alt: 'Wizualizacja układu dróg i działek w Osadzie Słok', podpis: 'Drogi i działki' },
+  { src: '/galeria3.webp', alt: 'Wizualizacja Osady Słok z lotu ptaka: domy między lasem a zalewem' },
+  { src: '/galeria1.webp', alt: 'Wizualizacja promenady i przystani w Osadzie Słok' },
+  { src: '/galeria5.webp', alt: 'Wizualizacja układu dróg i działek w Osadzie Słok' },
 ];
 
 export default async function Home() {
