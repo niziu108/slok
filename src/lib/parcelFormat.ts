@@ -63,3 +63,11 @@ export function powierzchniaLesna(czesci: Czesc[]): number | null {
   const les = czesci.find((c) => /leśn|lesn/i.test(c.nazwa));
   return les ? les.m2 : null;
 }
+
+/** Odmiana: 1 działka / 3 działki / 29 działek */
+export function dzialkiLabel(n: number) {
+  if (n === 1) return '1 działka';
+  const last = n % 10;
+  const twoLast = n % 100;
+  return `${n} ${last >= 2 && last <= 4 && !(twoLast >= 12 && twoLast <= 14) ? 'działki' : 'działek'}`;
+}

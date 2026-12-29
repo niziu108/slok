@@ -1,28 +1,27 @@
 // src/app/polityka-prywatnosci/page.tsx
-import { Bungee } from "next/font/google";
-
-const bungee = Bungee({ subsets: ["latin-ext"], weight: "400" });
+import Link from "next/link";
 
 export const metadata = {
-  title: "Polityka prywatności — SŁOK",
+  title: "Polityka prywatności",
+  alternates: { canonical: "https://slok.com.pl/polityka-prywatnosci" },
   description: "Polityka prywatności serwisu SŁOK.",
 };
 
 export default function PolitykaPrywatnosci() {
   return (
-    <main className="min-h-screen bg-[#fbfaf5] text-[#344e41] m-0 p-0">
+    <main className="min-h-screen bg-dzien">
       <div className="mx-auto max-w-4xl px-5">
         {/* POWRÓT */}
-        <div className={`flex items-center mb-6 pt-4 ${bungee.className}`}>
-          <a
-            href="/#hero"
-            className="flex items-center text-[#344e41] text-xl group"
+        <div className={`flex items-center mb-6 pt-6`}>
+          <Link
+            href="/"
+            className="group flex items-center font-medium"
           >
             <span className="mr-2 transition-transform group-hover:-translate-x-1">
               ←
             </span>
-            POWRÓT DO STRONY GŁÓWNEJ
-          </a>
+            Wróć na stronę główną
+          </Link>
         </div>
 
         {/* NAGŁÓWEK */}

@@ -1,25 +1,48 @@
-// src/app/osrodek/page.tsx
 import type { Metadata } from 'next';
-import OsrodekClient from './OsrodekClient';
+import Image from 'next/image';
+import GlobalMenu from '@/components/GlobalMenu';
+import Galeria from '@/components/Galeria';
+import Kontakt from '@/components/Kontakt';
+
+const TYTUL = 'Ośrodek wypoczynkowy na sprzedaż nad zalewem Słok';
+const OPIS =
+  'Działający ośrodek wypoczynkowy na sprzedaż koło Bełchatowa: cztery domy, 47 miejsc noclegowych i kamperowisko na 7748 m² z wyjściem nad zalew Słok.';
 
 export const metadata: Metadata = {
-  title: 'Ośrodek wypoczynkowy nad zalewem Słok',
-  description:
-    'Teren ośrodka wypoczynkowego w Osadzie SŁOK, bezpośrednio przy zbiorniku Słok, 9 km od Bełchatowa. Zobacz zakres terenu i możliwości zagospodarowania.',
+  title: TYTUL,
+  description: OPIS,
   alternates: { canonical: 'https://slok.com.pl/osrodek' },
-  openGraph: {
-    type: 'website',
-    url: 'https://slok.com.pl/osrodek',
-    title: 'Ośrodek wypoczynkowy nad zalewem Słok | Osada SŁOK',
-    description:
-      'Teren ośrodka wypoczynkowego w Osadzie SŁOK, bezpośrednio przy zbiorniku Słok, 9 km od Bełchatowa.',
-  },
+  openGraph: { type: 'website', url: 'https://slok.com.pl/osrodek', title: TYTUL, description: OPIS, images: ['/wypoczynek4.webp'] },
 };
+
+const KADRY = [1, 2, 3, 4, 5, 6].map((n) => ({
+  src: `/wypoczynek${n}.webp`,
+  alt: `Ośrodek wypoczynkowy nad zalewem Słok koło Bełchatowa, zdjęcie ${n}`,
+}));
 
 export default function OsrodekPage() {
   return (
-    <main className="bg-[#131313]">
-      <OsrodekClient />
+    <main>
+      <GlobalMenu />
+      <section className="kontener grid items-center gap-10 pb-20 pt-28 md:pb-28 md:pt-36 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-6">
+          <h1 className="naglowek-l">Ośrodek nad wodą, który już działa</h1>
+          <p className="mt-6 max-w-[54ch] text-lg">
+            Na sprzedaż w pełni funkcjonujący ośrodek wypoczynkowy na działce 7748 m², z bezpośrednim wyjściem nad
+            zalew. Cztery niezależne domy mają łącznie 47 miejsc noclegowych. W każdym jest kuchnia, a pokoje mają własne
+            łazienki. Jest też wydzielone kamperowisko.
+          </p>
+          <p className="mt-4 max-w-[54ch] text-igla">
+            Ośrodek pracuje nieprzerwanie i zarabia. Szczegóły finansowe i warunki sprzedaży przekazujemy po kontakcie.
+          </p>
+          <a href="#kontakt" className="guzik guzik-kora mt-8">Zapytaj o ośrodek</a>
+        </div>
+        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl lg:col-span-6">
+          <Image src="/wypoczynek4.webp" alt="Kampery na polanie między sosnami w ośrodku nad zalewem Słok" fill priority sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" />
+        </div>
+      </section>
+      <Galeria tytul="Zobacz ośrodek" kadry={KADRY} />
+      <Kontakt />
     </main>
   );
 }

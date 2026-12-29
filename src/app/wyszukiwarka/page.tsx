@@ -1,33 +1,50 @@
-// src/app/wyszukiwarka/page.tsx
-import type { Metadata } from "next";
-import GlobalMenu from "@/components/GlobalMenu";
-import WyszukiwarkaClient from "@/components/WyszukiwarkaClient";
-import Kontakt from "@/components/kontakt";
-import { getOfferStats } from "@/lib/parcels";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import GlobalMenu from '@/components/GlobalMenu';
+import MapaDzialek from '@/components/MapaDzialek';
+import Kontakt from '@/components/Kontakt';
+import { getAllParcels, getOfferStats } from '@/lib/parcels';
+import { dlaMapy } from '@/lib/dlaMapy';
 
 // Licznik sprzedaży musi nadążać za panelem.
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Wyszukiwarka działek",
+  title: 'Mapa działek nad zalewem Słok, Bełchatów',
   description:
-    "Interaktywna mapa działek w Osadzie SŁOK nad zbiornikiem Słok, 9 km od Bełchatowa. Sprawdź dostępność, powierzchnię i cenę każdej działki.",
-  alternates: { canonical: "https://slok.com.pl/wyszukiwarka" },
+    'Interaktywna mapa działek w Osadzie SŁOK nad zalewem Słok, 9 km od Bełchatowa. Sprawdź wolne działki, metraż i cenę, zaznacz wybrane i zapytaj o wszystkie naraz.',
+  alternates: { canonical: 'https://slok.com.pl/wyszukiwarka' },
 };
 
 export default async function Page() {
-  const stats = await getOfferStats();
+  const [parcels, stats] = await Promise.all([getAllParcels(), getOfferStats()]);
 
   return (
-    <main className="min-h-screen bg-[#131313] text-[#F3EFF5] pt-20 md:pt-24">
-      {/* ↑ pt-20/md:pt-24 = odstęp pod fixed menu */}
+    <main>
       <GlobalMenu />
-      <WyszukiwarkaClient stats={stats} />
-
-      {/* ⬇️ Formularz kontaktowy na dole strony */}
-      <div className="mt-20">
-        <Kontakt />
-      </div>
+      <section className="bg-swit pb-16 pt-28 md:pt-32">
+        <div className="kontener mb-10 grid items-end gap-6 md:grid-cols-2">
+          <h1 className="naglowek-l">Mapa działek</h1>
+          <div className="w-full max-w-md md:justify-self-end">
+            {/* Liczone wobec I etapu, czyli tego, co realnie można kupić. */}
+            {stats && (
+              <>
+                <p className="tabular-nums">
+                  Sprzedane <strong>{stats.sprzedane}</strong> z {stats.wSprzedazy} działek pierwszego etapu
+                </p>
+                <div className="mt-3 h-2 overflow-hidden rounded-full bg-sosna/15" aria-hidden>
+                  <div className="h-full rounded-full bg-sosna" style={{ width: `${stats.procentSprzedanych}%` }} />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+        <MapaDzialek dzialki={dlaMapy(parcels)} />
+        <p className="kontener mt-8">
+          <Link href="/dzialki" className="link font-medium">Zobacz te działki jako listę z cenami</Link>
+        </p>
+      </section>
+      <Kontakt />
     </main>
   );
 }

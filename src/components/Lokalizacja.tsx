@@ -1,230 +1,133 @@
-'use client';
-
-import React, { useEffect, useMemo, useState } from 'react';
-import { motion, useAnimation } from 'framer-motion';
 import Image from 'next/image';
-import { useInView } from 'react-intersection-observer';
 
-const SPACING = {
-  headerToNumbers: 'mt-8',
-  numbersToLabels: 'mb-4',
-  labelsToAxis: 'mb-4',
-  axisToPhotos: 'mt-10',
-  mobileBlockGap: 'mb-4',
-};
+/** Mapa odległości w słojach drzewa (motyw pieńka ze starej strony).
+ *  Miasta leżą w prawdziwych kierunkach od Osady, a promień rośnie z drogą
+ *  (skala pierwiastkowa, żeby Bełchatów i Lublin zmieściły się razem). */
+type Uklad = { w: number; h: number; r: number; pion: number; pismo: number };
+// Na telefonie pieniek jest wyższy i ma większe pismo, a dwa najdalsze miasta odpadają, bo podpisy się nakładały.
+const SZEROKI: Uklad = { w: 1200, h: 940, r: 560, pion: 0.8, pismo: 21 };
+const TELEFON: Uklad = { w: 620, h: 760, r: 296, pion: 1.2, pismo: 23 };
 
-const cards = [
-  { icon: '/autostrady.png', title: 'SZYBKIE POŁĄCZENIA', desc: 'Węzeł dróg ekspresowych i autostrad tuż obok. Dojedziesz wszędzie, wygodnie i szybko.' },
-  { icon: '/lasiwoda.webp', title: 'OTOCZENIE NATURY', desc: 'Zalew Słok, pachnące lasy i cisza, wszystko na wyciągnięcie ręki.' },
-  { icon: '/belchatow.webp', title: 'MIASTO POD RĘKĄ', desc: 'Zakupy, szkoły, rozrywka, wszystko 10 minut drogi od domu.' },
-  { icon: '/centrumpolski.webp', title: 'CENTRUM POLSKI', desc: 'Idealny punkt na mapie, z każdego kierunku tu blisko.' },
-  { icon: '/rowery.webp', title: 'ŚCIEŻKI ROWEROWE', desc: 'Aktywny wypoczynek w naturalnym otoczeniu, liczne ścieżki rowerowe.' },
-  { icon: '/lotniska.webp', title: 'BRAMA NA ŚWIAT', desc: 'Wygodny dojazd do lotnisk, idealna baza wypadowa w każdy zakątek globu.' },
+// [nazwa, km drogą, azymut w stopniach, strona podpisu]
+const MIASTA: [string, number, number, 'l' | 'p'][] = [
+  ['Bełchatów', 11, 1, 'p'],
+  ['Góra Kamieńsk', 12, 125, 'p'],
+  ['Kleszczów', 18, 210, 'l'],
+  ['Łódź', 66, 8, 'p'],
+  ['Częstochowa', 67, 197, 'l'],
+  ['Kielce', 114, 116, 'p'],
+  ['Radom', 143, 83, 'l'],
+  ['Katowice', 146, 191, 'p'],
+  ['Warszawa', 180, 46, 'p'],
+  ['Wrocław', 189, 264, 'p'],
+  ['Lublin', 275, 90, 'l'],
 ];
 
-const points = [
-  { dist: '25 M', label: 'ZALEW SŁOK', img: '/zalew.webp' },
-  { dist: '50 M', label: 'KORTY TENISOWE', img: '/tenis.webp' },
-  { dist: '1 KM', label: 'ŚCIEŻKI ROWEROWE', img: '/rowery1.webp' },
-  { dist: '11 KM', label: 'CENTRUM BEŁCHATOWA', img: '/belchatow1.webp' },
-  { dist: '12 KM', label: 'GÓRA KAMIEŃSK', img: '/kamiensk.webp' },
-  { dist: '18 KM', label: 'SOLPARK KLESZCZÓW', img: '/aquapark.webp' },
+function sloj(u: Uklad, r: number, k: number) {
+  const CX = u.w / 2;
+  const CY = u.h / 2;
+  const N = 40;
+  const pkt: [number, number][] = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const w = 1 + 0.02 * Math.sin(3 * a + 0.5) + 0.014 * Math.sin(5 * a + 1.7 + k * 0.03) + 0.008 * Math.sin(9 * a + k * 0.12);
+    pkt.push([CX + Math.cos(a) * r * w, CY + Math.sin(a) * r * w * u.pion]);
+  }
+  // Gładka krzywa: wierzchołki są punktami kontrolnymi, a środki odcinków leżą na linii.
+  const f = (x: number, y: number) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const srodek = (i: number) => f((pkt[i % N][0] + pkt[(i + 1) % N][0]) / 2, (pkt[i % N][1] + pkt[(i + 1) % N][1]) / 2);
+  return `M${srodek(N - 1)}${pkt.map((p, i) => `Q${f(...p)} ${srodek(i)}`).join('')}Z`;
+}
+
+const SLOJE = [22, 46, 66, 92, 113, 142, 170, 192, 224, 250, 284, 309, 342, 372, 398, 432, 462, 497, 528, 562];
+
+const BLISKO = [
+  { dist: '25 m', label: 'Zalew Słok', img: '/slok-zalew-z-drona.webp', duze: true },
+  { dist: '50 m', label: 'Korty tenisowe', img: '/tenis.webp' },
+  { dist: '1 km', label: 'Ścieżki rowerowe', img: '/rowery1.webp' },
+  { dist: '11 km', label: 'Centrum Bełchatowa', img: '/belchatow1.webp' },
+  { dist: '12 km', label: 'Góra Kamieńsk, narty i rowery', img: '/kamiensk.webp' },
+  { dist: '18 km', label: 'Solpark Kleszczów', img: '/aquapark.webp' },
 ];
+
+function Pieniek({ u, className }: { u: Uklad; className: string }) {
+  const cx = u.w / 2;
+  const cy = u.h / 2;
+  return (
+    <svg
+      viewBox={`0 0 ${u.w} ${u.h}`}
+      className={className}
+      role="img"
+      aria-label={`Odległości drogowe od Osady Słok: ${MIASTA.map(([n, km]) => `${n} ${km} km`).join(', ')}`}
+    >
+      <g className="sloje" style={{ transformOrigin: `${cx}px ${cy}px` }} fill="none" stroke="#12302a">
+        {SLOJE.map((r, i) => (
+          <path key={r} d={sloj(u, (r / 560) * u.r, i)} strokeWidth={i % 3 === 0 ? 2.2 : 1} opacity={0.42 - i * 0.012} />
+        ))}
+      </g>
+      {MIASTA.filter(([n]) => u === SZEROKI || (n !== 'Lublin' && n !== 'Wrocław')).map(([n, km, az, strona]) => {
+        const a = (az * Math.PI) / 180;
+        const r = u.r * Math.sqrt(km / 300);
+        const dx = strona === 'p' ? 14 : -14;
+        return (
+          <g
+            key={n}
+            transform={`translate(${(cx + Math.sin(a) * r).toFixed(1)} ${(cy - Math.cos(a) * r * u.pion).toFixed(1)})`}
+            textAnchor={strona === 'p' ? 'start' : 'end'}
+            fontFamily="var(--font-instrument)"
+            stroke="#edf2f0"
+            strokeWidth="7"
+            paintOrder="stroke"
+            strokeLinejoin="round"
+          >
+            <circle r="6" fill="#12302a" strokeWidth="4" />
+            <text x={dx} y="0" fontSize={u.pismo} fontWeight="600" fill="#12302a">{n}</text>
+            <text x={dx} y={u.pismo + 2} fontSize={u.pismo - 3} fill="#4a625a">{km} km</text>
+          </g>
+        );
+      })}
+      <g transform={`translate(${cx} ${cy})`}>
+        <circle r="13" fill="#b4541f" stroke="#edf2f0" strokeWidth="4" />
+        <text x="-24" y="10" textAnchor="end" fontFamily="var(--font-evalinor)" fontSize={u.pismo + 9} fill="#b4541f" stroke="#edf2f0" strokeWidth="8" paintOrder="stroke">OSADA SŁOK</text>
+      </g>
+    </svg>
+  );
+}
 
 export default function Lokalizacja() {
   return (
-    <>
-      {/* 1) OPIS + LISTA KORZYŚCI */}
-      <section className="w-full bg-[#131313] text-[#d9d9d9] px-4 py-20">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-2 gap-12 items-start">
-          <div>
-            <motion.h2
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
-              viewport={{ once: true }}
-              className="text-3xl md:text-4xl font-bungee mb-6"
-            >
-              OSADA SŁOK TO MIEJSCE WYJĄTKOWE NIE TYLKO Z NATURY
-            </motion.h2>
-
-            <motion.p
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-              viewport={{ once: true }}
-              className="text-lg md:text-xl mb-8"
-            >
-              Położona w samym sercu Polski, w otoczeniu lasów i czystej przyrody, Osada SŁOK łączy spokój natury z
-              wygodą lokalizacji. Codzienne dojazdy stają się proste, a wypoczynek naturalny. Dzięki bliskości autostrad,
-              lotnisk i dużych miast, to idealna baza wypadowa zarówno na spontaniczne wyjazdy, jak i codzienne życie z
-              dala od zgiełku. Tu centrum Polski spotyka się z centrum spokoju.
-            </motion.p>
-
-            <motion.a
-              href="https://maps.app.goo.gl/YiyM6zSnFL8oXnab6"
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="border border-[#d9d9d9] text-[#d9d9d9] px-6 py-3 rounded-full hover:bg-[#d9d9d9] hover:text-[#131313] transition w-max mx-auto md:mx-0"
-            >
-              OTWÓRZ W MAPACH GOOGLE
-            </motion.a>
-          </div>
-
-          <div className="grid sm:grid-cols-1 gap-6">
-            {cards.map((card, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 * i }}
-                viewport={{ once: true }}
-                className="flex items-center gap-4"
-              >
-                <Image src={card.icon} alt={card.title} width={48} height={48} className="min-w-[48px] mt-1" />
-                <p className="text-base md:text-[15px] leading-snug">{card.desc}</p>
-              </motion.div>
-            ))}
-          </div>
+    <section id="lokalizacja" className="overflow-x-clip py-20 md:py-32">
+      <div className="kontener grid items-end gap-6 md:grid-cols-2">
+        <h2 className="naglowek-l">Cisza w środku Polski</h2>
+        <div className="md:justify-self-end">
+          <p className="max-w-[46ch] text-lg">
+            Autostrada A1 i trasa S8 są blisko, a do Łodzi i Częstochowy jest niecałe 70 km. Każdy słój to kolejne
+            kilometry od Osady.
+          </p>
+          <a href="https://maps.app.goo.gl/YiyM6zSnFL8oXnab6" target="_blank" rel="noopener noreferrer" className="link mt-4 inline-block font-medium">
+            Wyznacz trasę w Mapach Google
+          </a>
         </div>
-      </section>
+      </div>
 
-      {/* 2) OŚ ODLEGŁOŚCI */}
-      <DistancesTimeline />
+      <div className="mx-auto mt-6 max-w-[1360px] md:mt-0">
+        <Pieniek u={SZEROKI} className="hidden w-full md:block" />
+        <Pieniek u={TELEFON} className="w-full md:hidden" />
+      </div>
 
-      {/* 3) MAPA (bez hotspotów i bez wyciemnienia) */}
-      <section id="mapa" className="relative w-full bg-[#131313]">
-        <div className="relative w-full aspect-square md:aspect-video xl:aspect-auto xl:h-screen">
-          <Image
-            src="/mapaslok.webp"
-            alt="Mapa lokalizacji Osady SŁOK"
-            fill
-            className="object-cover"
-            draggable={false}
-            sizes="100vw"
-          />
-        </div>
-      </section>
-    </>
-  );
-}
-
-/* ---------- Distances Timeline ---------- */
-function DistancesTimeline() {
-  const [active, setActive] = useState(0);
-  const controls = useAnimation();
-
-  // ✅ react-intersection-observer: poprawne opcje (Vercel/TS)
-  const { ref, inView } = useInView({ threshold: 0.4, triggerOnce: true });
-
-  const progress = useMemo(() => {
-    if (points.length <= 1) return '0%';
-    return `${(active / (points.length - 1)) * 100}%`;
-  }, [active]);
-
-  useEffect(() => {
-    if (!inView) return;
-    controls.start({
-      width: progress,
-      transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] as const },
-    });
-  }, [inView, progress, controls]);
-
-  return (
-    <section ref={ref} className="w-full bg-[#131313] text-[#d9d9d9] px-4 py-20">
-      <div className="max-w-7xl mx-auto">
-        <h3 className="font-bungee text-3xl md:text-5xl text-left md:text-center">ODLEGŁOŚĆ OD OSADY SŁOK</h3>
-        <DesktopAxis active={active} setActive={setActive} controls={controls} />
-        <MobileSliderStatic />
+      <div className="kontener mt-10 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-16 md:grid-cols-4 md:gap-x-6">
+        {BLISKO.map((b) => (
+          <figure key={b.label} className={b.duze ? 'col-span-2 md:row-span-2 md:flex md:flex-col' : ''}>
+            <div className={`relative overflow-hidden rounded-2xl ${b.duze ? 'aspect-[16/10] md:aspect-auto md:flex-1' : 'aspect-[4/3]'}`}>
+              <Image src={b.img} alt={`${b.label}, ${b.dist} od działek w Słoku`} fill sizes={b.duze ? '(max-width: 768px) 100vw, 660px' : '(max-width: 768px) 50vw, 320px'} className="object-cover" />
+            </div>
+            <figcaption className="mt-3 leading-snug">
+              <span className="block text-2xl font-semibold tabular-nums tracking-tight">{b.dist}</span>
+              <span className="text-igla">{b.label}</span>
+            </figcaption>
+          </figure>
+        ))}
       </div>
     </section>
-  );
-}
-
-/* ---------- Desktop Axis ---------- */
-function DesktopAxis({
-  active,
-  setActive,
-  controls,
-}: {
-  active: number;
-  setActive: (i: number) => void;
-  controls: ReturnType<typeof useAnimation>;
-}) {
-  return (
-    <div className="hidden md:block">
-      <div className="relative h-[460px]">
-        <motion.div className={`absolute inset-x-0 top-0 flex justify-between ${SPACING.headerToNumbers}`}>
-          {points.map((p, i) => (
-            <div
-              key={i}
-              className="flex flex-col items-center cursor-pointer select-none"
-              onMouseEnter={() => setActive(i)}
-              tabIndex={0}
-            >
-              <motion.div className={`font-bold text-4xl lg:text-3xl leading-none ${SPACING.numbersToLabels}`}>
-                {p.dist}
-              </motion.div>
-              <motion.div className={`text-xs lg:text-sm tracking-wide opacity-85 ${SPACING.labelsToAxis}`}>
-                {p.label}
-              </motion.div>
-            </div>
-          ))}
-        </motion.div>
-
-        <div className="absolute left-0 right-0 top-1/3 -translate-y-1/2">
-          <div className="h-[6px] bg-[#F3EFF5]/25" />
-          <motion.div initial={{ width: 0 }} animate={controls} className="h-[6px] -mt-[6px] bg-[#F3EFF5]" />
-        </div>
-
-        <div className={`absolute inset-x-0 bottom-30 flex justify-between ${SPACING.axisToPhotos}`}>
-          {points.map((p, i) => (
-            <motion.div key={i} animate={{ opacity: i === active ? 1 : 0 }} className="w-[240px] h-[160px]">
-              <div className="relative w-full h-full overflow-hidden">
-                <Image src={p.img} alt={p.label} fill className="object-cover" />
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- Mobile Slider ---------- */
-function MobileSliderStatic() {
-  const N = points.length;
-
-  return (
-    <div className="md:hidden mt-8 relative">
-      <div className="overflow-x-auto snap-x snap-mandatory flex gap-6 pb-10 [&::-webkit-scrollbar]:hidden">
-        {points.map((p, i) => {
-          const fraction = N > 1 ? i / (N - 1) : 0;
-          return (
-            <div key={i} className="snap-center shrink-0 w-[88%]">
-              <div className={SPACING.mobileBlockGap}>
-                <span className="block text-4xl font-bold">{p.dist}</span>
-                <span className="block text-xs tracking-wide opacity-80">{p.label}</span>
-              </div>
-
-              <div className={SPACING.mobileBlockGap}>
-                <div className="h-[6px] bg-[#F3EFF5]/25" />
-                <div className="h-[6px] -mt-[6px] bg-[#F3EFF5]" style={{ width: `${Math.round(fraction * 100)}%` }} />
-              </div>
-
-              <div className={SPACING.mobileBlockGap}>
-                <div className="relative w-full aspect-[4/3] overflow-hidden">
-                  <Image src={p.img} alt={p.label} fill className="object-cover" />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
   );
 }

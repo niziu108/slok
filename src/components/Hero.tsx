@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { track } from '@/components/Analytics';
 
 export default function Hero() {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -141,12 +141,7 @@ export default function Hero() {
   };
 
   return (
-    <section
-      id="hero"
-      ref={wrapRef}
-      className="relative w-screen overflow-hidden bg-[#131313] min-h-[100svh] min-h-[100dvh]"
-    >
-      {/* WIDEO – tło */}
+    <div ref={wrapRef} className="relative min-h-[100svh] overflow-hidden bg-sosna text-white">
       <video
         ref={vidRef}
         src="/video/film-hd.mp4"
@@ -156,24 +151,20 @@ export default function Hero() {
         muted
         playsInline
         preload="metadata"
-        className="pointer-events-none"
+        className="pointer-events-none max-w-none"
         style={{ objectFit: 'cover', objectPosition: 'center' }}
         aria-hidden="true"
       />
 
-      {/* Film jest bohaterem tego ekranu, więc NIE przyciemniamy go w całości.
-          Cień kładziemy tylko tam, gdzie faktycznie leży tekst: wąski pas u góry
-          i u dołu. Środek kadru zostaje czysty. Czytelność liter niesie przede
-          wszystkim text-shadow na samym tekście, nie zasłona na obrazie. */}
+      {/* Film jest bohaterem: cień leży tylko pod menu i pod tekstem na dole. */}
       <div
-        className="absolute inset-0 pointer-events-none"
+        className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'linear-gradient(to bottom, rgba(19,19,19,0.50) 0%, rgba(19,19,19,0.14) 22%, rgba(19,19,19,0) 38%, rgba(19,19,19,0) 58%, rgba(19,19,19,0.20) 78%, rgba(19,19,19,0.62) 100%)',
+            'linear-gradient(to bottom, rgba(10,28,24,.45) 0, rgba(10,28,24,0) 140px), linear-gradient(to top, rgba(10,28,24,.78) 0%, rgba(10,28,24,.42) 34%, rgba(10,28,24,0) 62%)',
         }}
       />
 
-      {/* AUDIO (narracja) */}
       <audio
         ref={audioRef}
         src="/slok.mp3"
@@ -183,77 +174,74 @@ export default function Hero() {
         onEnded={() => setPlaying(false)}
       />
 
-      {/* ---------- TREŚĆ ----------
-          Układ: tekst przy górnej krawędzi, przycisk przy dolnej, środek pusty.
-          Dzięki temu środek kadru filmu nie jest niczym zasłonięty. */}
-      <div className="relative z-10 flex min-h-[100svh] flex-col items-center px-5 pb-6 pt-20 text-center md:pt-24">
-        {/* GÓRA: nagłówek i liczba trzymają się razem, jako jeden blok.
-            leading zbite i mała przerwa, żeby liczba była tuż pod tytułem. */}
-        <div className="flex flex-col items-center gap-1">
-          <h1
-            className="font-evalinor uppercase leading-[0.82] tracking-tight text-[#F3EFF5] text-[clamp(2.1rem,6.6vw,5.4rem)]"
-            style={{ textShadow: '0 2px 22px rgba(0,0,0,0.65), 0 1px 4px rgba(0,0,0,0.5)' }}
-          >
-            Działki nad zalewem Słok
-          </h1>
-        </div>
+      <div className="kontener relative z-10 flex min-h-[100svh] flex-col justify-end pb-24 pt-28 md:pb-32">
+        <h1 className="naglowek-xl" style={{ textShadow: '0 2px 34px rgba(10,28,24,.75), 0 1px 5px rgba(10,28,24,.4)' }}>
+          Działki nad <br className="hidden sm:block" />
+          zalewem Słok
+        </h1>
 
-        {/* ŚRODEK: celowo puste. Tu widać film. */}
-        <div className="flex-1" />
-
-        {/* DÓŁ: przycisk i narracja też jako jeden blok, z tym samym rytmem */}
-        <div className="flex w-full flex-col items-center gap-5">
-          <Link
-            href="/wyszukiwarka"
-            className="inline-flex items-center justify-center rounded-full bg-[#F3EFF5] px-10 py-4 text-sm uppercase tracking-[0.14em] text-[#131313] shadow-[0_8px_30px_rgba(0,0,0,0.35)] transition hover:bg-white active:scale-[0.99]"
-          >
-            Zobacz działki
-          </Link>
-
-          {/* Narracja: podpis wyśrodkowany w osobnej linii nad odtwarzaczem,
-              więc nie jest już przesunięty względem przycisku wyżej. */}
-          <div className="flex w-full max-w-xl flex-col items-center gap-2">
-            <div className="text-[11px] uppercase tracking-[0.16em] text-[#F3EFF5]/75">
-              Posłuchaj o Osadzie Słok
-            </div>
-
-            <div className="flex w-full items-center gap-3">
-              <button
-                onClick={togglePlay}
-                aria-label={playing ? 'Zatrzymaj nagranie o inwestycji' : 'Odtwórz nagranie o inwestycji'}
-                className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#F3EFF5]/70 bg-[#131313]/60 text-[#F3EFF5] backdrop-blur-sm transition hover:bg-[#131313]/90"
+        <div className="mt-6 flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="max-w-[34ch] text-lg leading-snug md:text-[22px]">
+              Sosny za domem, woda na końcu ścieżki. Działki budowlane i usługowe 9 km od Bełchatowa.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#mapa" className="guzik guzik-kora">Zaznacz swoją działkę</a>
+              <a
+                href="tel:+48519770923"
+                onClick={() => track('click_to_call', { numer: '519770923', osoba: 'hero' })}
+                className="guzik guzik-jasny"
               >
-                {!playing ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M8 5v14l11-7-11-7z" />
-                  </svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                    <path d="M6 5h4v14H6zM14 5h4v14h-4z" />
-                  </svg>
-                )}
-              </button>
+                Umów się na spacer
+              </a>
+            </div>
+          </div>
 
-              <input
-                type="range"
-                min={0}
-                max={Math.max(duration, 0.01)}
-                step={0.1}
-                value={progress}
-                onChange={(e) => seek(parseFloat(e.target.value))}
-                className="flex-1 accent-[#F3EFF5] cursor-pointer"
-                aria-label="Przewijanie nagrania"
-              />
-
-              {duration > 0 && (
-                <span className="shrink-0 text-[11px] tabular-nums text-[#F3EFF5]/70">
-                  {mmss(progress)} / {mmss(duration)}
-                </span>
+          {/* Narracja o Osadzie */}
+          <div className="flex w-full max-w-sm items-center gap-4">
+            <button
+              onClick={togglePlay}
+              aria-label={playing ? 'Zatrzymaj nagranie o Osadzie' : 'Odtwórz nagranie o Osadzie'}
+              className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-white text-sosna transition-colors hover:bg-luna"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                <path d={playing ? 'M6 5h4v14H6zM14 5h4v14h-4z' : 'M8 5v14l11-7z'} />
+              </svg>
+            </button>
+            <div className="min-w-0 flex-1">
+              <div className="flex justify-between text-[15px]">
+                <span>Posłuchaj o Osadzie</span>
+                {duration > 0 && <span className="tabular-nums">{mmss(progress)} / {mmss(duration)}</span>}
+              </div>
+              {(playing || progress > 0) && (
+                <input
+                  type="range"
+                  min={0}
+                  max={Math.max(duration, 0.01)}
+                  step={0.1}
+                  value={progress}
+                  onChange={(e) => seek(parseFloat(e.target.value))}
+                  className="mt-1 w-full cursor-pointer accent-kora-jasna"
+                  aria-label="Przewijanie nagrania"
+                />
               )}
             </div>
           </div>
         </div>
       </div>
-    </section>
+
+      {/* Fale z logo: film kończy się taflą wody, z której wychodzi strona. */}
+      <div className="absolute inset-x-0 -bottom-px h-14 overflow-hidden md:h-20" aria-hidden>
+        <svg viewBox="0 0 2400 80" preserveAspectRatio="none" className="fala fala-wolna absolute bottom-0 h-full w-[200%] max-w-none opacity-45">
+          <path d={FALA} fill="#edf2f0" transform="translate(0 -14)" />
+          <rect y="60" width="2400" height="20" fill="#edf2f0" />
+        </svg>
+        <svg viewBox="0 0 2400 80" preserveAspectRatio="none" className="fala absolute bottom-0 h-[78%] w-[200%] max-w-none">
+          <path d={FALA} fill="#edf2f0" />
+        </svg>
+      </div>
+    </div>
   );
 }
+
+const FALA = `M0 40 ${Array.from({ length: 12 }, (_, i) => `Q${i * 200 + 50} 8 ${i * 200 + 100} 36 T${i * 200 + 200} 40`).join(' ')} V80H0Z`;

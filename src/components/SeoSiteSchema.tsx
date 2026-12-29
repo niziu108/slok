@@ -9,9 +9,9 @@ export default function SeoSiteSchema() {
     legalName: "Słok Sp. z o.o.",
     url: BASE,
     logo: `${BASE}/logo-mobile.png`,
-    image: `${BASE}/og.jpg`,
+    image: `${BASE}/og-2026.jpg`,
     description:
-      "Działki budowlane, usługowe i rekreacyjne nad zbiornikiem Słok, 9 km od Bełchatowa. Prąd i woda, obowiązujący miejscowy plan zagospodarowania przestrzennego.",
+      "Działki budowlane, usługowe i rekreacyjne nad zbiornikiem Słok, 9 km od Bełchatowa. Las sosnowy, zalew i obowiązujący miejscowy plan zagospodarowania przestrzennego.",
     email: "sprzedaz@slok.com.pl",
     telephone: "+48519770923",
     address: {
@@ -24,9 +24,10 @@ export default function SeoSiteSchema() {
     },
     geo: {
       "@type": "GeoCoordinates",
-      latitude: 51.349,
-      longitude: 19.333,
+      latitude: 51.2855,
+      longitude: 19.3577,
     },
+    hasMap: "https://maps.app.goo.gl/YiyM6zSnFL8oXnab6",
     areaServed: {
       "@type": "AdministrativeArea",
       name: "powiat bełchatowski",

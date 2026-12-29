@@ -1,53 +1,28 @@
-/* Tailwind v4 */
 @import "tailwindcss";
 
-/* (opcjonalnie) webfont do zwykłego tekstu */
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap");
-
-/* DARK as default */
-:root {
-  --background: #131313;
-  --foreground: #d9d9d9;
-  --font-sans: "Manrope", sans-serif;
-  color-scheme: dark;
+/* ------------------------------------------------------------------
+   Osada SŁOK: paleta wzięta z miejsca, nie z szablonu.
+   mgla   poranna mgła nad zalewem (tło)
+   sosna  igliwie w cieniu (tekst, przyciski)
+   woda   zalew w południe
+   kora   górna część pnia sosny w słońcu (jedyny akcent)
+   zmierzch  niebo po zachodzie (kontakt i stopka)
+   ------------------------------------------------------------------ */
+@theme {
+  --color-mgla: #edf2f0;
+  --color-swit: #dfe9ea;
+  --color-dzien: #fafcfa;
+  --color-sosna: #12302a;
+  --color-igla: #4a625a;
+  --color-woda: #1d5a86;
+  --color-kora: #b4541f;
+  --color-kora-jasna: #f0a066;
+  --color-zmierzch: #1c2038;
+  --color-luna: #f6d9b4;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-evalinor: "Evalinor", "Times New Roman", serif;
 }
 
-/* Powiązania z fontami Next.js (Geist / Mono) */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #131313;
-    --foreground: #d9d9d9;
-  }
-}
-
-/* Reset bazowy */
-*, *::before, *::after { box-sizing: border-box; }
-
-html {
-  overflow-x: hidden;
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  min-height: 100%;
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
-}
-
-body {
-  min-height: 100dvh;
-  background-color: var(--background);
-  color: var(--foreground);
-}
-
-/* === EVALINOR (kuloodpornie) === */
 @font-face {
   font-family: "Evalinor";
   src: url("/fonts/Evalinor/evalinor-regular-webfont.woff2") format("woff2");
@@ -56,48 +31,84 @@ body {
   font-display: swap;
 }
 
-/* Utility do ręcznego użycia gdziekolwiek */
-.font-evalinor { font-family: "Evalinor", serif !important; }
-
-/* ===========================
-   Nagłówki (Evalinor + rozmiary)
-   =========================== */
 @layer base {
-  h1, h2, h3, h4, h5, h6 {
-    font-family: "Evalinor", serif;
-    font-weight: 400;
-    margin-bottom: 0.6em;
-    color: var(--foreground);
+  html {
+    background: var(--color-mgla);
+    color: var(--color-sosna);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
   }
-
-  /* H1: duży, ale nie „wyjedzie” – płynny clamp + sensowny max */
-  h1 {
-    font-size: clamp(3.25rem, 8.5vw, 11rem); /* ~52px → max ~176px */
-    line-height: 0.9;
-    letter-spacing: -0.01em;
-    text-wrap: balance; /* ładniejsze łamanie, gdy przejdzie w 2 linie */
-  }
-
-  /* H2–H6: identyczna skala jak „DLA INWESTORA”
-     ~30px na tel → ~60px na desktopie */
-  h2, h3, h4, h5, h6 {
-    font-size: clamp(1.875rem, 4.8vw, 3.75rem); /* 30px → 60px */
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-  }
+  body { min-height: 100dvh; font-size: 17px; line-height: 1.6; overflow-x: clip; }
+  h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  img, svg, video { display: block; max-width: 100%; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-kora); outline-offset: 3px; }
+  ::selection { background: var(--color-kora-jasna); color: var(--color-sosna); }
 }
 
-/* Ukrywanie scrollbarów */
-.hide-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
-.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+@layer components {
+  /* Evalinor ma włosowe szeryfy: tylko do dużych nagłówków, nigdy do drobnego tekstu. */
+  .naglowek-xl { font-family: var(--font-evalinor); text-transform: uppercase; font-size: clamp(2.75rem, 8.6vw, 8.75rem); line-height: 0.9; letter-spacing: -0.02em; }
+  .naglowek-l  { font-family: var(--font-evalinor); text-transform: uppercase; font-size: clamp(2.35rem, 5.6vw, 5.5rem); line-height: 0.96; letter-spacing: -0.015em; }
+  .naglowek-m  { font-family: var(--font-evalinor); text-transform: uppercase; font-size: clamp(1.85rem, 3.2vw, 3rem); line-height: 1.02; letter-spacing: -0.01em; }
 
-/* Kursor podczas drag w galerii */
-.dragging { cursor: grabbing !important; }
+  .kontener { width: 100%; max-width: 1360px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 56px); }
 
-/* Media – ładne zachowanie */
-img, svg, video, canvas { display: block; max-width: 100%; height: auto; }
+  .guzik { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; padding: .8rem 1.6rem; border-radius: 999px; font-weight: 600; font-size: 1rem; line-height: 1.2; text-align: center; transition: background-color .2s, color .2s, border-color .2s, transform .2s; }
+  .guzik:active { transform: scale(.98); }
+  .guzik-kora { background: var(--color-kora); color: #fff; }
+  .guzik-kora:hover { background: #963f10; }
+  .guzik-sosna { background: var(--color-sosna); color: #fff; }
+  .guzik-sosna:hover { background: #1d4a41; }
+  .guzik-obrys { border: 1.5px solid currentColor; }
+  .guzik-obrys:hover { background: var(--color-sosna); border-color: var(--color-sosna); color: #fff; }
+  .guzik-jasny { background: #fff; color: var(--color-sosna); }
+  .guzik-jasny:hover { background: var(--color-luna); }
 
-/* Tekst zaznaczenia */
-::selection { background: #ffffff20; color: #ffffff; }
+  .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; text-decoration-color: var(--color-kora); }
+  .link:hover { color: var(--color-kora); }
+
+  /* Mapa działek */
+  .dz { stroke: rgba(255,255,255,.95); stroke-width: .55; vector-effect: none; transition: fill .2s, opacity .25s; }
+  .dz-dostepna { fill: rgba(255,255,255,.62); cursor: pointer; }
+  .dz-dostepna:hover, .dz-dostepna:focus-visible, .dz-aktywna { fill: var(--color-kora-jasna); outline: none; }
+  .dz-dostepna:focus-visible { stroke: var(--color-kora); stroke-width: 1.4; }
+  .dz-zaznaczona, .dz-zaznaczona:hover { fill: var(--color-kora); }
+  .dz-sprzedana { fill: rgba(18,48,42,.72); stroke: rgba(255,255,255,.35); }
+  .dz-etap2 { fill: rgba(70,150,205,.5); stroke: rgba(255,255,255,.6); cursor: pointer; }
+  .dz-etap2:hover, .dz-etap2.dz-aktywna { fill: rgba(70,150,205,.8); }
+  .dz-osrodek { fill: rgba(246,217,180,.62); stroke: rgba(255,255,255,.6); cursor: pointer; }
+  .dz-odfiltrowana { opacity: .22; }
+}
+
+.bez-paska { scrollbar-width: none; }
+.bez-paska::-webkit-scrollbar { display: none; }
+
+/* Fala z logo na styku filmu i strony */
+@keyframes fala { to { transform: translateX(-50%); } }
+.fala { animation: fala 22s linear infinite; }
+.fala-wolna { animation-duration: 34s; animation-direction: reverse; }
+
+/* Wbijany palik geodezyjny */
+@keyframes palik { 0% { transform: translateY(-16px); opacity: 0; } 60% { transform: translateY(1.2px); opacity: 1; } 80% { transform: translateY(-.6px); } 100% { transform: none; } }
+.palik { animation: palik .5s cubic-bezier(.3,.9,.4,1) both; }
+
+/* Słoje rosną, gdy sekcja wchodzi w kadr */
+@supports (animation-timeline: view()) {
+  @keyframes sloj { from { transform: scale(.55); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sloje { transform-box: view-box; animation: sloj linear both; animation-timeline: view(); animation-range: entry 10% cover 42%; }
+}
+
+.suwak { appearance: none; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--color-sosna) 22%, transparent); width: 100%; cursor: pointer; }
+.suwak::-webkit-slider-thumb { appearance: none; width: 26px; height: 26px; border-radius: 50%; background: var(--color-kora); border: 4px solid #fff; box-shadow: 0 1px 6px rgba(18,48,42,.35); }
+.suwak::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--color-kora); border: 4px solid #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fala, .palik, .sloje { animation: none; }
+}

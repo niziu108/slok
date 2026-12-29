@@ -6,14 +6,14 @@ const BASE = "https://slok.com.pl";
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
   const statyczne: MetadataRoute.Sitemap = [
-    { url: `${BASE}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
-    { url: `${BASE}/dzialki`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${BASE}/wyszukiwarka`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: `${BASE}/osrodek`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
-    { url: `${BASE}/polityka-prywatnosci`, lastModified: now, changeFrequency: "yearly", priority: 0.1 },
+    { url: `${BASE}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${BASE}/dzialki`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/dzialki/budowlane`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/dzialki/uslugowe`, changeFrequency: "daily", priority: 0.8 },
+    { url: `${BASE}/wyszukiwarka`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${BASE}/osrodek`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/polityka-prywatnosci`, changeFrequency: "yearly", priority: 0.1 },
   ];
 
   // Strony działek. Sprzedane i teren ośrodka pomijamy: to nie jest aktywna
@@ -25,7 +25,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((p) => p.status === "dostepna" || p.status === "etap2")
       .map((p) => ({
         url: `${BASE}/dzialki/${p.id}`,
-        lastModified: now,
         changeFrequency: "weekly" as const,
         priority: p.status === "dostepna" ? 0.8 : 0.5,
       }));
