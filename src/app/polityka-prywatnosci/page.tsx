@@ -43,7 +43,7 @@ export default function PolitykaPrywatnosci() {
           <h2 className="text-xl font-semibold">1. Administrator danych</h2>
           <p>
             Administratorem danych osobowych jest Słok Sp. z o.o., z siedzibą w
-            Słok, 97-400 Bełchatów, NIP: 0000000000.
+            Słok, 97-400 Bełchatów.
           </p>
 
           <h2 className="text-xl font-semibold">2. Zakres i cel przetwarzania</h2>
