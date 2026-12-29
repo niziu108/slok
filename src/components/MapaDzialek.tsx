@@ -20,15 +20,6 @@ export type DzialkaMapa = {
 };
 
 type Ksztalt = { id: string; p: string; c: number[] };
-type Typ = 'wszystkie' | 'dom' | 'dom-uslugi';
-
-const TYPY: { id: Typ; label: string }[] = [
-  { id: 'wszystkie', label: 'Wszystkie wolne' },
-  { id: 'dom', label: 'Tylko pod dom' },
-  { id: 'dom-uslugi', label: 'Dom i usługi' },
-];
-
-const typOf = (d: DzialkaMapa): Typ => (/usług/i.test(d.przeznaczenie) ? 'dom-uslugi' : 'dom');
 
 /** Palik geodezyjny: tak w terenie wyznacza się narożnik działki. */
 function Palik({ x, y }: { x: number; y: number }) {
@@ -94,7 +85,6 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
     return [Math.ceil(Math.min(...c) / 5000) * 5000, Math.ceil(Math.max(...c) / 5000) * 5000];
   }, [wolne]);
 
-  const [typ, setTyp] = useState<Typ>('wszystkie');
   const [cenaDo, setCenaDo] = useState<number | null>(null);
   const [aktywna, setAktywna] = useState<string | null>(null);
   const [karta, setKarta] = useState<string | null>(null);
@@ -103,9 +93,8 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
 
   const limit = cenaDo ?? maxC;
   const pasuje = useCallback(
-    (d: DzialkaMapa) =>
-      (typ === 'wszystkie' || typOf(d) === typ) && (limit >= maxC || (d.cena !== null && d.cena <= limit)),
-    [typ, limit, maxC]
+    (d: DzialkaMapa) => limit >= maxC || (d.cena !== null && d.cena <= limit),
+    [limit, maxC]
   );
   const ile = wolne.filter(pasuje).length;
 
@@ -145,20 +134,6 @@ export default function MapaDzialek({ dzialki }: { dzialki: DzialkaMapa[] }) {
     <div>
       {/* Filtry */}
       <div className="kontener mb-6 flex flex-col gap-x-12 gap-y-5 lg:flex-row lg:items-end lg:justify-between">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Rodzaj działki">
-          {TYPY.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTyp(t.id)}
-              aria-pressed={typ === t.id}
-              className={`min-h-11 rounded-full border-[1.5px] px-5 text-[15px] font-medium transition-colors ${
-                typ === t.id ? 'border-sosna bg-sosna text-white' : 'border-sosna/30 hover:border-sosna'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
         {maxC > minC && (
           <label className="block w-full max-w-sm">
             <span className="mb-3 flex justify-between text-[15px]">
