@@ -148,7 +148,7 @@ export default function Kontakt({ dzialka, zdjecie = true }: { dzialka?: Dzialka
 
           <div className="mt-10 space-y-6">
             {[
-              { osoba: 'Paula Matuszewska', tel: '519770923', ladnie: '519 770 923' },
+              { osoba: 'Paula Niźnik', tel: '519770923', ladnie: '519 770 923' },
               { osoba: 'Marcin Rzepecki', tel: '605821596', ladnie: '605 821 596' },
             ].map((o) => (
               <a
